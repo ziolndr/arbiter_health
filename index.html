@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARBITER Health</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root {
+            --bg: #000;
+            --surface: #0a0a0a;
+            --border: #1a1a1a;
+            --text: #fafafa;
+            --dim: #666;
+            --muted: #999;
+            --cyan: #00f0ff;
+            --pink: #ff2d95;
+            --yellow: #f0ff00;
+            --green: #00ff88;
+            --mono: 'IBM Plex Mono', monospace;
+            --sans: 'Space Grotesk', sans-serif;
+        }
+
+        ::selection { background: var(--pink); color: #000; }
+
+        body {
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            padding: 20px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--mono);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .logo span { color: var(--dim); }
+
+        nav a {
+            color: var(--dim);
+            text-decoration: none;
+            font-size: 12px;
+            margin-left: 24px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        nav a:hover { color: var(--text); }
+
+        /* Hero */
+        .hero {
+            padding: 48px 32px 32px;
+            max-width: 700px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 .hl {
+            background: var(--cyan);
+            color: #000;
+            padding: 0 8px;
+        }
+
+        .hero p {
+            font-size: 16px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* Main Grid */
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            padding: 0 32px 48px;
+        }
+
+        @media (max-width: 900px) {
+            .main { grid-template-columns: 1fr; }
+        }
+
+        /* Panels */
+        .panel {
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+
+        .panel-body {
+            padding: 20px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            background: none;
+            border: none;
+            color: var(--dim);
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .tab:hover { color: var(--text); }
+        .tab.active { color: var(--cyan); border-bottom: 2px solid var(--cyan); }
+
+        /* Textarea */
+        textarea {
+            width: 100%;
+            min-height: 180px;
+            padding: 16px;
+            background: #000;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 11px;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus { border-color: var(--cyan); }
+        textarea::placeholder { color: #333; }
+
+        /* Buttons */
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn:hover {
+            border-color: var(--text);
+            color: var(--text);
+        }
+
+        .btn-primary {
+            background: var(--yellow);
+            border-color: var(--yellow);
+            color: #000;
+        }
+
+        .btn-primary:hover { background: var(--text); }
+
+        /* Parsed Items */
+        .parsed {
+            margin-top: 16px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .parsed-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        .parsed-item:last-child { border-bottom: none; }
+
+        .parsed-name { color: var(--text); }
+        .parsed-value { color: var(--muted); font-family: var(--mono); }
+        .parsed-flag { font-weight: 700; margin-left: 8px; }
+        .parsed-flag.high { color: var(--pink); }
+        .parsed-flag.low { color: var(--cyan); }
+        .parsed-flag.normal { color: var(--green); }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            gap: 24px;
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--cyan);
+            font-family: var(--mono);
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* Query */
+        .query-section {
+            margin-bottom: 24px;
+        }
+
+        .query-input {
+            width: 100%;
+            padding: 16px;
+            background: #000;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--pink);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 15px;
+            outline: none;
+        }
+
+        .query-input:focus { border-color: var(--cyan); border-left-color: var(--cyan); }
+        .query-input::placeholder { color: #444; }
+
+        /* Results */
+        .results {
+            min-height: 300px;
+        }
+
+        .result {
+            display: flex;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result:last-child { border-bottom: none; }
+
+        .result-score {
+            font-family: var(--mono);
+            font-size: 28px;
+            font-weight: 700;
+            min-width: 80px;
+            line-height: 1;
+        }
+
+        .result-score.s1 { color: var(--cyan); }
+        .result-score.s2 { color: var(--yellow); }
+        .result-score.s3 { color: var(--pink); }
+        .result-score.s4 { color: var(--green); }
+        .result-score.s5 { color: var(--muted); }
+
+        .result-content { flex: 1; }
+
+        .result-meta {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .result-id {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--dim);
+        }
+
+        .result-cat {
+            font-family: var(--mono);
+            font-size: 9px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 2px 6px;
+        }
+
+        .result-cat.observation { background: rgba(0,240,255,0.2); color: var(--cyan); }
+        .result-cat.condition { background: rgba(255,45,149,0.2); color: var(--pink); }
+        .result-cat.medication { background: rgba(240,255,0,0.2); color: var(--yellow); }
+        .result-cat.genomic { background: rgba(0,255,136,0.2); color: var(--green); }
+        .result-cat.clinical { background: rgba(255,255,255,0.1); color: var(--muted); }
+
+        .result-text {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .result-trace {
+            margin-top: 8px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--dim);
+        }
+
+        .result-trace span {
+            display: inline-block;
+            padding: 2px 6px;
+            margin-right: 4px;
+            margin-top: 4px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 3px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--dim);
+        }
+
+        .empty-big {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        #status {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--dim);
+            margin-bottom: 16px;
+        }
+
+        #status.loading { color: var(--cyan); }
+        #status.success { color: var(--green); }
+        #status.error { color: var(--pink); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">ARBITER <span>HEALTH</span></div>
+        <nav>
+            <a href="https://api.arbiter.traut.ai/docs" target="_blank">API</a>
+            <a href="https://getarbiter.dev" target="_blank">Docs</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Healthcare data, <span class="hl">searchable by meaning</span></h1>
+        <p>FHIR solved transport. HL7 v2 moves data. Neither lets you ask: "What's wrong with this patient?" — ARBITER does.</p>
+        <p style="margin-top:12px;font-size:14px;color:var(--dim)">
+            <strong style="color:var(--yellow)">Not a replacement for HL7 standards</strong> — a semantic layer on top. 
+            Deterministic, auditable, reproducible. Same input → same output → same score. 
+            Every result traceable to source fragments. The audit trail regulators will require.
+        </p>
+    </section>
+
+    <section class="main">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="tabs">
+                    <button class="tab active" data-tab="fhir">FHIR</button>
+                    <button class="tab" data-tab="hl7v2">HL7 v2</button>
+                    <button class="tab" data-tab="vcf">VCF</button>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div id="tab-fhir" class="tab-content">
+                    <textarea id="fhir-input" placeholder='{"resourceType": "Bundle", "entry": [...]}'></textarea>
+                    <div class="btn-row">
+                        <button class="btn" onclick="loadFhirExample()">Load Example</button>
+                        <button class="btn" onclick="clearFhir()">Clear</button>
+                    </div>
+                    <div id="fhir-parsed" class="parsed"></div>
+                </div>
+                <div id="tab-hl7v2" class="tab-content" style="display:none">
+                    <textarea id="hl7v2-input" placeholder="MSH|^~\&|LAB|HOSPITAL|..."></textarea>
+                    <div class="btn-row">
+                        <button class="btn" onclick="loadHl7v2Example()">Load Example</button>
+                        <button class="btn" onclick="clearHl7v2()">Clear</button>
+                    </div>
+                    <div id="hl7v2-parsed" class="parsed"></div>
+                </div>
+                <div id="tab-vcf" class="tab-content" style="display:none">
+                    <textarea id="vcf-input" placeholder="##fileformat=VCFv4.2"></textarea>
+                    <div class="btn-row">
+                        <button class="btn" onclick="loadVcfExample()">Load Example</button>
+                        <button class="btn" onclick="clearVcf()">Clear</button>
+                    </div>
+                    <div id="vcf-parsed" class="parsed"></div>
+                </div>
+            </div>
+            <div class="stats">
+                <div>
+                    <div class="stat-value" id="stat-clinical">0</div>
+                    <div class="stat-label">Clinical</div>
+                </div>
+                <div>
+                    <div class="stat-value" id="stat-genomic">0</div>
+                    <div class="stat-label">Genomic</div>
+                </div>
+                <div>
+                    <div class="stat-value" id="stat-corpus">9</div>
+                    <div class="stat-label">Corpus</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Query</span>
+            </div>
+            <div class="panel-body">
+                <div class="query-section">
+                    <input type="text" id="query-input" class="query-input" placeholder="Ask a clinical question..." />
+                    <div class="btn-row">
+                        <button class="btn btn-primary" onclick="runSearch()">Search</button>
+                    </div>
+                </div>
+                <div id="status">Ready — load patient data and ask a question</div>
+                <div id="results" class="results">
+                    <div class="empty">
+                        <div class="empty-big">🔬</div>
+                        <div>Load FHIR, HL7 v2, or VCF data</div>
+                        <div style="margin-top:8px;font-size:12px">Try: "Drug interactions with kidney function?"</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer style="padding:24px 32px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--dim)">
+        <span>26MB deterministic • Same input → same output → same score • Audit-ready</span>
+        <span style="color:var(--muted)">Semantic layer on HL7/FHIR — not a replacement</span>
+    </footer>
+
+    <script>
+        // ============================================================
+        // ONTOLOGIES
+        // ============================================================
+        const LOINC = {
+            "2339-0": { name: "Glucose", unit: "mg/dL", low: 70, high: 100, meaning: "Blood sugar. Elevated = diabetes risk." },
+            "4548-4": { name: "HbA1c", unit: "%", low: 4.0, high: 5.6, meaning: "3-month avg blood sugar. >6.5% = diabetes." },
+            "33914-3": { name: "eGFR", unit: "mL/min", low: 90, high: 120, meaning: "Kidney function. <30 = severe CKD. <15 = failure." },
+            "6298-4": { name: "Potassium", unit: "mEq/L", low: 3.5, high: 5.0, meaning: "Electrolyte. High with ACE inhibitors, renal failure." },
+            "718-7": { name: "Hemoglobin", unit: "g/dL", low: 12.0, high: 17.5, meaning: "Oxygen capacity. Low = anemia." },
+            "2160-0": { name: "Creatinine", unit: "mg/dL", low: 0.7, high: 1.3, meaning: "Kidney marker. Elevated = renal impairment." },
+        };
+
+        const SNOMED = {
+            "44054006": { name: "Type 2 Diabetes", meaning: "Chronic metabolic disorder. Requires glycemic control." },
+            "431855005": { name: "Chronic Kidney Disease", meaning: "Progressive kidney loss. Affects drug dosing." },
+            "38341003": { name: "Hypertension", meaning: "High blood pressure. CV risk factor." },
+        };
+
+        const RXNORM = {
+            "860975": { name: "Metformin 500mg", class: "Biguanide", meaning: "First-line diabetes. CONTRAINDICATED if eGFR <30. Reduce dose if 30-45." },
+            "314076": { name: "Lisinopril 10mg", class: "ACE Inhibitor", meaning: "BP control, renoprotective. MONITOR potassium — can cause hyperkalemia." },
+            "310798": { name: "Atorvastatin 20mg", class: "Statin", meaning: "Cholesterol. CV protection." },
+        };
+
+        const VCF_ANN = {
+            "EGFR_L858R": { gene: "EGFR", variant: "L858R", meaning: "Activating mutation. Sensitizes to osimertinib." },
+            "EGFR_T790M": { gene: "EGFR", variant: "T790M", meaning: "Resistance mutation. Osimertinib still active." },
+            "TP53_R273H": { gene: "TP53", variant: "R273H", meaning: "Tumor suppressor loss. Poor prognosis." },
+        };
+
+        const KNOWLEDGE = [
+            { id: "kb_metformin_ckd", category: "clinical", text: "Metformin and renal function: Contraindicated if eGFR <30. Reduce dose to 1000mg/day max if eGFR 30-45. Risk of lactic acidosis in renal impairment." },
+            { id: "kb_ace_potassium", category: "clinical", text: "ACE inhibitors and potassium: ACE inhibitors reduce aldosterone, causing potassium retention. Monitor K+ within 1-2 weeks. Risk factors: CKD, diabetes, K+ supplements." },
+            { id: "kb_ckd_staging", category: "clinical", text: "CKD staging by eGFR: G3a 45-59, G3b 30-44 (moderate-severe), G4 15-29 (severe), G5 <15 (failure). Adjust medications accordingly." },
+            { id: "kb_dm_manage", category: "clinical", text: "Diabetes management: Target HbA1c <7% for most. Metformin first-line unless contraindicated. Monitor renal function." },
+            { id: "kb_anemia_ckd", category: "clinical", text: "Anemia in CKD: Due to reduced erythropoietin. Target Hgb 10-11.5. Consider ESA if Hgb <10." },
+            { id: "kb_hyperkalemia", category: "clinical", text: "Hyperkalemia management: K+ >5.5 requires intervention. Causes: renal failure, ACE/ARB, K+ supplements. Treatment: kayexalate, diuretics, dialysis." },
+            { id: "kb_egfr_nsclc", category: "clinical", text: "EGFR+ NSCLC: L858R and exon 19 del predict TKI response. First-line osimertinib. Monitor for T790M resistance." },
+            { id: "kb_drug_interaction", category: "clinical", text: "Drug-disease interactions in CKD: Adjust renally-cleared drugs. Avoid NSAIDs. Metformin contraindicated <30. ACE inhibitors need K+ monitoring." },
+            { id: "kb_diabetic_nephropathy", category: "clinical", text: "Diabetic nephropathy: Leading cause of ESRD. ACE inhibitors protective. Tight glycemic and BP control essential." },
+        ];
+
+        // ============================================================
+        // STATE
+        // ============================================================
+        let fhirData = [];
+        let hl7v2Data = [];
+        let vcfData = [];
+
+        // ============================================================
+        // PARSERS
+        // ============================================================
+        function parseFHIR(text) {
+            if (!text.trim()) return [];
+            try {
+                const bundle = JSON.parse(text);
+                const entries = bundle.entry || [];
+                const results = [];
+                for (const e of entries) {
+                    const r = e.resource;
+                    if (!r) continue;
+                    if (r.resourceType === "Observation") {
+                        const code = r.code?.coding?.[0]?.code;
+                        const val = r.valueQuantity?.value;
+                        const loinc = LOINC[code];
+                        if (loinc && val !== undefined) {
+                            let flag = val > loinc.high ? "high" : val < loinc.low ? "low" : "normal";
+                            results.push({ type: "observation", code, name: loinc.name, value: val, unit: loinc.unit, flag, text: `${loinc.name}: ${val} ${loinc.unit} (${flag.toUpperCase()}). ${loinc.meaning}` });
+                        }
+                    }
+                    if (r.resourceType === "Condition") {
+                        const code = r.code?.coding?.[0]?.code;
+                        const snomed = SNOMED[code];
+                        if (snomed) results.push({ type: "condition", code, name: snomed.name, text: `${snomed.name}: ${snomed.meaning}` });
+                    }
+                    if (r.resourceType === "MedicationStatement" || r.resourceType === "MedicationRequest") {
+                        const code = r.medicationCodeableConcept?.coding?.[0]?.code;
+                        const rx = RXNORM[code];
+                        if (rx) results.push({ type: "medication", code, name: rx.name, text: `${rx.name} (${rx.class}): ${rx.meaning}` });
+                    }
+                }
+                return results;
+            } catch (e) { console.error(e); return []; }
+        }
+
+        function parseHL7v2(text) {
+            if (!text.trim()) return [];
+            const results = [];
+            const lines = text.split(/[\r\n]+/);
+            for (const line of lines) {
+                const f = line.split("|");
+                if (f[0] === "OBX") {
+                    const code = f[3]?.split("^")[0];
+                    const val = parseFloat(f[5]);
+                    const flag = f[8];
+                    const loinc = LOINC[code];
+                    if (loinc && !isNaN(val)) {
+                        let fl = flag === "H" || flag === "HH" ? "high" : flag === "L" || flag === "LL" ? "low" : "normal";
+                        results.push({ type: "observation", code, name: loinc.name, value: val, unit: loinc.unit, flag: fl, text: `${loinc.name}: ${val} ${loinc.unit} (${fl.toUpperCase()}). ${loinc.meaning}` });
+                    }
+                }
+                if (f[0] === "DG1") {
+                    const code = f[3]?.split("^")[0];
+                    const snomed = SNOMED[code];
+                    if (snomed) results.push({ type: "condition", code, name: snomed.name, text: `${snomed.name}: ${snomed.meaning}` });
+                }
+                if (f[0] === "RXA") {
+                    const code = f[5]?.split("^")[0];
+                    const rx = RXNORM[code];
+                    if (rx) results.push({ type: "medication", code, name: rx.name, text: `${rx.name} (${rx.class}): ${rx.meaning}` });
+                }
+            }
+            return results;
+        }
+
+        function parseVCF(text) {
+            if (!text.trim()) return [];
+            const results = [];
+            const lines = text.split("\n").filter(l => l.trim() && !l.startsWith("#"));
+            for (const line of lines) {
+                for (const [key, ann] of Object.entries(VCF_ANN)) {
+                    if (line.includes(ann.gene) && line.includes(ann.variant)) {
+                        const afMatch = line.match(/AF=([0-9.]+)/);
+                        const af = afMatch ? parseFloat(afMatch[1]) : null;
+                        results.push({ type: "genomic", code: key, gene: ann.gene, variant: ann.variant, af, name: `${ann.gene} ${ann.variant}`, text: `${ann.gene} ${ann.variant}${af ? ` (VAF ${(af*100).toFixed(0)}%)` : ""}: ${ann.meaning}` });
+                        break;
+                    }
+                }
+            }
+            return results;
+        }
+
+        // ============================================================
+        // UI
+        // ============================================================
+        function renderParsed(id, data) {
+            const el = document.getElementById(id);
+            if (!data.length) { el.innerHTML = ""; return; }
+            el.innerHTML = data.map(d => `
+                <div class="parsed-item">
+                    <span class="parsed-name">${d.name}</span>
+                    <span>
+                        ${d.value !== undefined ? `<span class="parsed-value">${d.value} ${d.unit || ""}</span>` : ""}
+                        ${d.flag ? `<span class="parsed-flag ${d.flag}">${d.flag.toUpperCase()}</span>` : ""}
+                        ${d.af !== undefined ? `<span class="parsed-value">VAF ${(d.af*100).toFixed(0)}%</span>` : ""}
+                    </span>
+                </div>
+            `).join("");
+        }
+
+        function updateStats() {
+            const clinical = fhirData.length + hl7v2Data.length;
+            const genomic = vcfData.length;
+            const corpus = clinical + genomic + KNOWLEDGE.length;
+            document.getElementById("stat-clinical").textContent = clinical;
+            document.getElementById("stat-genomic").textContent = genomic;
+            document.getElementById("stat-corpus").textContent = corpus;
+        }
+
+        function getCorpus() {
+            const c = [...KNOWLEDGE];
+            fhirData.forEach(d => c.push({ id: `fhir_${d.code}`, category: d.type, text: d.text }));
+            hl7v2Data.forEach(d => c.push({ id: `hl7v2_${d.code}`, category: d.type, text: d.text }));
+            vcfData.forEach(d => c.push({ id: `vcf_${d.gene}`, category: "genomic", text: d.text }));
+            return c;
+        }
+
+        // ============================================================
+        // SEARCH
+        // ============================================================
+        async function runSearch() {
+            const query = document.getElementById("query-input").value.trim();
+            const corpus = getCorpus();
+            if (!query) { setStatus("Enter a query", "error"); return; }
+            if (corpus.length === KNOWLEDGE.length) { setStatus("Load patient data first", "error"); return; }
+
+            setStatus("Searching...", "loading");
+            try {
+                const res = await fetch("https://api.arbiter.traut.ai/public/compare", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ query, candidates: corpus.map(c => c.text) })
+                });
+                const data = await res.json();
+                const results = (data.all || []).map(r => ({ ...corpus.find(c => c.text === r.text), score: r.score }));
+                renderResults(results);
+                setStatus(`Found ${results.length} results`, "success");
+            } catch (e) {
+                console.error(e);
+                setStatus("Search failed", "error");
+            }
+        }
+
+        function setStatus(msg, cls) {
+            const el = document.getElementById("status");
+            el.textContent = msg;
+            el.className = cls || "";
+        }
+
+        const COLORS = ["s1", "s2", "s3", "s4", "s5"];
+        function renderResults(results) {
+            const el = document.getElementById("results");
+            if (!results.length) {
+                el.innerHTML = '<div class="empty"><div class="empty-big">🤷</div>No results</div>';
+                return;
+            }
+            el.innerHTML = results.slice(0, 12).map((r, i) => {
+                // Extract key terms for traceability hint
+                const terms = r.text.match(/\b(eGFR|potassium|metformin|lisinopril|CKD|diabetes|HbA1c|contraindicated|monitor|renal|kidney|K\+)\b/gi) || [];
+                const uniqueTerms = [...new Set(terms.map(t => t.toLowerCase()))].slice(0, 5);
+                const traceHtml = uniqueTerms.length ? `<div class="result-trace">Contributing terms: ${uniqueTerms.map(t => `<span>${t}</span>`).join("")}</div>` : "";
+                
+                return `
+                <div class="result">
+                    <div class="result-score ${COLORS[i % COLORS.length]}">${(r.score * 100).toFixed(0)}</div>
+                    <div class="result-content">
+                        <div class="result-meta">
+                            <span class="result-id">${r.id}</span>
+                            <span class="result-cat ${r.category}">${r.category}</span>
+                            <span style="margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dim)">score: ${r.score.toFixed(4)}</span>
+                        </div>
+                        <div class="result-text">${r.text}</div>
+                        ${traceHtml}
+                    </div>
+                </div>
+            `}).join("");
+        }
+
+        // ============================================================
+        // EXAMPLES
+        // ============================================================
+        const FHIR_EXAMPLE = {"resourceType":"Bundle","entry":[{"resource":{"resourceType":"Observation","code":{"coding":[{"code":"2339-0"}]},"valueQuantity":{"value":182}}},{"resource":{"resourceType":"Observation","code":{"coding":[{"code":"4548-4"}]},"valueQuantity":{"value":8.2}}},{"resource":{"resourceType":"Observation","code":{"coding":[{"code":"33914-3"}]},"valueQuantity":{"value":28}}},{"resource":{"resourceType":"Observation","code":{"coding":[{"code":"6298-4"}]},"valueQuantity":{"value":5.8}}},{"resource":{"resourceType":"Observation","code":{"coding":[{"code":"718-7"}]},"valueQuantity":{"value":9.8}}},{"resource":{"resourceType":"Condition","code":{"coding":[{"code":"44054006"}]}}},{"resource":{"resourceType":"Condition","code":{"coding":[{"code":"431855005"}]}}},{"resource":{"resourceType":"MedicationStatement","medicationCodeableConcept":{"coding":[{"code":"860975"}]}}},{"resource":{"resourceType":"MedicationStatement","medicationCodeableConcept":{"coding":[{"code":"314076"}]}}}]};
+
+        const HL7V2_EXAMPLE = `MSH|^~\\&|LAB|HOSPITAL|EHR|CLINIC|202501071200||ORU^R01|MSG001|P|2.5
+PID|1|12345|12345^^^MRN||DOE^JOHN||19550315|M
+OBX|1|NM|2339-0^Glucose^LN||182|mg/dL|70-100|H|||F
+OBX|2|NM|4548-4^HbA1c^LN||8.2|%|4.0-5.6|H|||F
+OBX|3|NM|33914-3^eGFR^LN||28|mL/min|>90|L|||F
+OBX|4|NM|6298-4^Potassium^LN||5.8|mEq/L|3.5-5.0|H|||F
+OBX|5|NM|718-7^Hemoglobin^LN||9.8|g/dL|12.0-17.5|L|||F
+DG1|1||44054006^Type 2 Diabetes^SCT||20200101|A
+DG1|2||431855005^Chronic Kidney Disease^SCT||20210601|A
+RXA|0|1|202501071000||860975^Metformin 500mg^RXN||500|mg
+RXA|0|1|202501071000||314076^Lisinopril 10mg^RXN||10|mg`;
+
+        const VCF_EXAMPLE = `##fileformat=VCFv4.2
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
+chr7	55259515	.	T	G	.	PASS	GENE=EGFR;VARIANT=L858R;AF=0.45
+chr7	55249071	.	C	T	.	PASS	GENE=EGFR;VARIANT=T790M;AF=0.12
+chr17	7577539	.	G	A	.	PASS	GENE=TP53;VARIANT=R273H;AF=0.67`;
+
+        function loadFhirExample() {
+            document.getElementById("fhir-input").value = JSON.stringify(FHIR_EXAMPLE, null, 2);
+            fhirData = parseFHIR(JSON.stringify(FHIR_EXAMPLE));
+            renderParsed("fhir-parsed", fhirData);
+            updateStats();
+        }
+
+        function loadHl7v2Example() {
+            document.getElementById("hl7v2-input").value = HL7V2_EXAMPLE;
+            hl7v2Data = parseHL7v2(HL7V2_EXAMPLE);
+            renderParsed("hl7v2-parsed", hl7v2Data);
+            updateStats();
+        }
+
+        function loadVcfExample() {
+            document.getElementById("vcf-input").value = VCF_EXAMPLE;
+            vcfData = parseVCF(VCF_EXAMPLE);
+            renderParsed("vcf-parsed", vcfData);
+            updateStats();
+        }
+
+        function clearFhir() {
+            document.getElementById("fhir-input").value = "";
+            fhirData = [];
+            renderParsed("fhir-parsed", []);
+            updateStats();
+        }
+
+        function clearHl7v2() {
+            document.getElementById("hl7v2-input").value = "";
+            hl7v2Data = [];
+            renderParsed("hl7v2-parsed", []);
+            updateStats();
+        }
+
+        function clearVcf() {
+            document.getElementById("vcf-input").value = "";
+            vcfData = [];
+            renderParsed("vcf-parsed", []);
+            updateStats();
+        }
+
+        // ============================================================
+        // TABS
+        // ============================================================
+        document.querySelectorAll(".tab").forEach(tab => {
+            tab.onclick = () => {
+                document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+                document.querySelectorAll(".tab-content").forEach(c => c.style.display = "none");
+                tab.classList.add("active");
+                document.getElementById("tab-" + tab.dataset.tab).style.display = "block";
+            };
+        });
+
+        // Live parsing
+        document.getElementById("fhir-input").oninput = (e) => {
+            fhirData = parseFHIR(e.target.value);
+            renderParsed("fhir-parsed", fhirData);
+            updateStats();
+        };
+
+        document.getElementById("hl7v2-input").oninput = (e) => {
+            hl7v2Data = parseHL7v2(e.target.value);
+            renderParsed("hl7v2-parsed", hl7v2Data);
+            updateStats();
+        };
+
+        document.getElementById("vcf-input").oninput = (e) => {
+            vcfData = parseVCF(e.target.value);
+            renderParsed("vcf-parsed", vcfData);
+            updateStats();
+        };
+
+        // Enter to search
+        document.getElementById("query-input").onkeydown = (e) => {
+            if (e.key === "Enter") runSearch();
+        };
+    </script>
+</body>
+</html>
